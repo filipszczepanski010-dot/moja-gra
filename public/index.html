@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Voxel Mobile</title>
+    <style>
+        body { margin: 0; overflow: hidden; touch-action: none; font-family: sans-serif; }
+        .controls { position: fixed; bottom: 20px; left: 20px; display: grid; grid-template-columns: repeat(3, 55px); gap: 5px; }
+        .btn { width: 55px; height: 55px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 10px; font-size: 20px; user-select: none; }
+        .btn:active { background: rgba(255,255,255,0.4); }
+        #placeBtn { position: fixed; bottom: 30px; right: 20px; width: 80px; height: 80px; background: #4CAF50; color: white; border: none; border-radius: 50%; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <div></div><button class="btn" id="up">▲</button><div></div>
+        <button class="btn" id="left">◀</button><button class="btn" id="down">▼</button><button class="btn" id="right">▶</button>
+    </div>
+    <button id="placeBtn">BLOK</button>
+
+    <script src="https://cloudflare.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+        scene.add(new THREE.GridHelper(50, 50));
+
+        const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+        const blockMat = new THREE.MeshLambertMaterial({ color: 0x4CAF50 });
+        const playerMat = new THREE.MeshLambertMaterial({ color: 0xFF5722 });
+
+        const otherPlayers = {};
+        let myPos = { x: 0, y: 1, z: 5 };
+        camera.position.set(myPos.x, myPos.y, myPos.z);
+
+        function addBlockMesh(x, y, z) {
+            const mesh = new THREE.Mesh(boxGeo, blockMat);
+            mesh.position.set(x, y, z);
+            scene.add(mesh);
+        }
+
+        socket.on('initWorld', (data) => {
+            data.blocks.forEach(b => addBlockMesh(b.x, b.y, b.z));
+            for (let id in data.players) {
+                if (id !== socket.id) addOtherPlayer(id, data.players[id]);
+            }
+        });
+
+        socket.on('playerJoined', (data) => addOtherPlayer(data.id, data.pos));
+        socket.on('playerMoved', (data) => {
+            if (otherPlayers[data.id]) otherPlayers[data.id].position.set(data.pos.x, data.pos.y, data.pos.z);
+        });
+        socket.on('playerLeft', (id) => {
+            scene.remove(otherPlayers[id]);
+            delete otherPlayers[id];
+        });
+        socket.on('blockPlaced', (b) => addBlockMesh(b.x, b.y, b.z));
+
+        function addOtherPlayer(id, pos) {
+            const mesh = new THREE.Mesh(boxGeo, playerMat);
+            mesh.position.set(pos.x, pos.y, pos.z);
+            scene.add(mesh);
+            otherPlayers[id] = mesh;
+        }
+
+        function move(dx, dz) {
+            myPos.x += dx;
+            myPos.z += dz;
+            camera.position.set(myPos.x, myPos.y, myPos.z);
+            socket.emit('move', myPos);
+        }
+
+        document.getElementById('up').addEventListener('touchstart', () => move(0, -0.5));
+        document.getElementById('down').addEventListener('touchstart', () => move(0, 0.5));
+        document.getElementById('left').addEventListener('touchstart', () => move(-0.5, 0));
+        document.getElementById('right').addEventListener('touchstart', () => move(0.5, 0));
+
+        document.getElementById('placeBtn').addEventListener('touchstart', () => {
+            socket.emit('placeBlock', {
+                x: Math.round(myPos.x),
+                y: 0.5,
+                z: Math.round(myPos.z - 2)
+            });
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
