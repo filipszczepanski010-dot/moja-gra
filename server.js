@@ -12,13 +12,22 @@ let players = {};
 let blocks = [];
 
 io.on('connection', (socket) => {
-    players[socket.id] = { x: 0, y: 1, z: 0 };
+    players[socket.id] = { x: 0, y: 1, z: 0, skin: '#FF5722' };
     socket.emit('initWorld', { players, blocks });
-    socket.broadcast.emit('playerJoined', { id: socket.id, pos: players[socket.id] });
+    socket.broadcast.emit('playerJoined', { id: socket.id, data: players[socket.id] });
+
+    socket.on('setSkin', (skin) => {
+        if (players[socket.id]) {
+            players[socket.id].skin = skin;
+            io.emit('playerSkinChanged', { id: socket.id, skin });
+        }
+    });
 
     socket.on('move', (pos) => {
         if (players[socket.id]) {
-            players[socket.id] = pos;
+            players[socket.id].x = pos.x;
+            players[socket.id].y = pos.y;
+            players[socket.id].z = pos.z;
             socket.broadcast.emit('playerMoved', { id: socket.id, pos });
         }
     });
