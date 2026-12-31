@@ -10,6 +10,7 @@
         .btn { width: 50px; height: 50px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 10px; font-size: 18px; user-select: none; }
         .btn:active { background: rgba(255,255,255,0.4); }
         #placeBtn { position: fixed; bottom: 25px; right: 20px; width: 75px; height: 75px; background: #4CAF50; color: white; border: none; border-radius: 50%; font-weight: bold; z-index: 10; }
+        .fly-controls { position: fixed; bottom: 115px; right: 32px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
         .hotbar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(0,0,0,0.6); padding: 6px; border-radius: 10px; z-index: 10; }
         .slot { width: 38px; height: 38px; border-radius: 6px; border: 2px solid transparent; }
         .slot.active { border-color: white; transform: scale(1.1); }
@@ -19,6 +20,11 @@
     <div class="controls">
         <div></div><button class="btn" id="up">▲</button><div></div>
         <button class="btn" id="left">◀</button><button class="btn" id="down">▼</button><button class="btn" id="right">▶</button>
+    </div>
+
+    <div class="fly-controls">
+        <button class="btn" id="flyUp">⬆</button>
+        <button class="btn" id="flyDown">⬇</button>
     </div>
 
     <div class="hotbar" id="hotbar">
@@ -99,23 +105,26 @@
                 otherPlayers[id] = mesh;
             }
 
-            function move(dx, dz) {
+            function move(dx, dy, dz) {
                 myPos.x += dx;
+                myPos.y = Math.max(1, myPos.y + dy);
                 myPos.z += dz;
                 camera.position.set(myPos.x, myPos.y, myPos.z);
                 socket.emit('move', myPos);
             }
 
-            document.getElementById('up').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, -0.5); });
-            document.getElementById('down').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, 0.5); });
-            document.getElementById('left').addEventListener('touchstart', (e) => { e.preventDefault(); move(-0.5, 0); });
-            document.getElementById('right').addEventListener('touchstart', (e) => { e.preventDefault(); move(0.5, 0); });
+            document.getElementById('up').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, 0, -0.5); });
+            document.getElementById('down').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, 0, 0.5); });
+            document.getElementById('left').addEventListener('touchstart', (e) => { e.preventDefault(); move(-0.5, 0, 0); });
+            document.getElementById('right').addEventListener('touchstart', (e) => { e.preventDefault(); move(0.5, 0, 0); });
+            document.getElementById('flyUp').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, 1, 0); });
+            document.getElementById('flyDown').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, -1, 0); });
 
             document.getElementById('placeBtn').addEventListener('touchstart', (e) => {
                 e.preventDefault();
                 socket.emit('placeBlock', {
                     x: Math.round(myPos.x),
-                    y: 0.5,
+                    y: Math.round(myPos.y) - 0.5,
                     z: Math.round(myPos.z - 2),
                     color: selectedColor
                 });
