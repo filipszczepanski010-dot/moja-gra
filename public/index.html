@@ -6,10 +6,10 @@
     <title>Voxel Mobile</title>
     <style>
         body { margin: 0; overflow: hidden; touch-action: none; font-family: sans-serif; }
-        .controls { position: fixed; bottom: 20px; left: 20px; display: grid; grid-template-columns: repeat(3, 55px); gap: 5px; }
+        .controls { position: fixed; bottom: 20px; left: 20px; display: grid; grid-template-columns: repeat(3, 55px); gap: 5px; z-index: 10; }
         .btn { width: 55px; height: 55px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 10px; font-size: 20px; user-select: none; }
         .btn:active { background: rgba(255,255,255,0.4); }
-        #placeBtn { position: fixed; bottom: 30px; right: 20px; width: 80px; height: 80px; background: #4CAF50; color: white; border: none; border-radius: 50%; font-weight: bold; }
+        #placeBtn { position: fixed; bottom: 30px; right: 20px; width: 80px; height: 80px; background: #4CAF50; color: white; border: none; border-radius: 50%; font-weight: bold; z-index: 10; }
     </style>
 </head>
 <body>
@@ -19,15 +19,16 @@
     </div>
     <button id="placeBtn">BLOK</button>
 
-    <script src="https://unpkg.com/three@0.128.0/build/three.min.js></script>
     <script src="/socket.io/socket.io.js"></script>
-    <script>
+    <script type="module">
+        import * as THREE from 'https://jsdelivr.net';
+
         const socket = io();
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x87CEEB);
 
         const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer();
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         document.body.appendChild(renderer.domElement);
 
@@ -79,12 +80,13 @@
             socket.emit('move', myPos);
         }
 
-        document.getElementById('up').addEventListener('touchstart', () => move(0, -0.5));
-        document.getElementById('down').addEventListener('touchstart', () => move(0, 0.5));
-        document.getElementById('left').addEventListener('touchstart', () => move(-0.5, 0));
-        document.getElementById('right').addEventListener('touchstart', () => move(0.5, 0));
+        document.getElementById('up').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, -0.5); });
+        document.getElementById('down').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, 0.5); });
+        document.getElementById('left').addEventListener('touchstart', (e) => { e.preventDefault(); move(-0.5, 0); });
+        document.getElementById('right').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, 0.5); });
 
-        document.getElementById('placeBtn').addEventListener('touchstart', () => {
+        document.getElementById('placeBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
             socket.emit('placeBlock', {
                 x: Math.round(myPos.x),
                 y: 0.5,
