@@ -20,85 +20,90 @@
     <button id="placeBtn">BLOK</button>
 
     <script src="/socket.io/socket.io.js"></script>
-    <script type="module">
-        import * as THREE from 'https://jsdelivr.net';
+    <script>
+        const s = document.createElement('script');
+        s.src = 'https://' + 'cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+        s.onload = () => startGame();
+        document.head.appendChild(s);
 
-        const socket = io();
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x87CEEB);
+        function startGame() {
+            const socket = io();
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB);
 
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        document.body.appendChild(renderer.domElement);
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.body.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-        scene.add(new THREE.GridHelper(50, 50));
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+            scene.add(new THREE.GridHelper(50, 50));
 
-        const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-        const blockMat = new THREE.MeshLambertMaterial({ color: 0x4CAF50 });
-        const playerMat = new THREE.MeshLambertMaterial({ color: 0xFF5722 });
+            const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+            const blockMat = new THREE.MeshLambertMaterial({ color: 0x4CAF50 });
+            const playerMat = new THREE.MeshLambertMaterial({ color: 0xFF5722 });
 
-        const otherPlayers = {};
-        let myPos = { x: 0, y: 1, z: 5 };
-        camera.position.set(myPos.x, myPos.y, myPos.z);
-
-        function addBlockMesh(x, y, z) {
-            const mesh = new THREE.Mesh(boxGeo, blockMat);
-            mesh.position.set(x, y, z);
-            scene.add(mesh);
-        }
-
-        socket.on('initWorld', (data) => {
-            data.blocks.forEach(b => addBlockMesh(b.x, b.y, b.z));
-            for (let id in data.players) {
-                if (id !== socket.id) addOtherPlayer(id, data.players[id]);
-            }
-        });
-
-        socket.on('playerJoined', (data) => addOtherPlayer(data.id, data.pos));
-        socket.on('playerMoved', (data) => {
-            if (otherPlayers[data.id]) otherPlayers[data.id].position.set(data.pos.x, data.pos.y, data.pos.z);
-        });
-        socket.on('playerLeft', (id) => {
-            scene.remove(otherPlayers[id]);
-            delete otherPlayers[id];
-        });
-        socket.on('blockPlaced', (b) => addBlockMesh(b.x, b.y, b.z));
-
-        function addOtherPlayer(id, pos) {
-            const mesh = new THREE.Mesh(boxGeo, playerMat);
-            mesh.position.set(pos.x, pos.y, pos.z);
-            scene.add(mesh);
-            otherPlayers[id] = mesh;
-        }
-
-        function move(dx, dz) {
-            myPos.x += dx;
-            myPos.z += dz;
+            const otherPlayers = {};
+            let myPos = { x: 0, y: 1, z: 5 };
             camera.position.set(myPos.x, myPos.y, myPos.z);
-            socket.emit('move', myPos);
-        }
 
-        document.getElementById('up').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, -0.5); });
-        document.getElementById('down').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, 0.5); });
-        document.getElementById('left').addEventListener('touchstart', (e) => { e.preventDefault(); move(-0.5, 0); });
-        document.getElementById('right').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, 0.5); });
+            function addBlockMesh(x, y, z) {
+                const mesh = new THREE.Mesh(boxGeo, blockMat);
+                mesh.position.set(x, y, z);
+                scene.add(mesh);
+            }
 
-        document.getElementById('placeBtn').addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            socket.emit('placeBlock', {
-                x: Math.round(myPos.x),
-                y: 0.5,
-                z: Math.round(myPos.z - 2)
+            socket.on('initWorld', (data) => {
+                data.blocks.forEach(b => addBlockMesh(b.x, b.y, b.z));
+                for (let id in data.players) {
+                    if (id !== socket.id) addOtherPlayer(id, data.players[id]);
+                }
             });
-        });
 
-        function animate() {
-            requestAnimationFrame(animate);
-            renderer.render(scene, camera);
+            socket.on('playerJoined', (data) => addOtherPlayer(data.id, data.pos));
+            socket.on('playerMoved', (data) => {
+                if (otherPlayers[data.id]) otherPlayers[data.id].position.set(data.pos.x, data.pos.y, data.pos.z);
+            });
+            socket.on('playerLeft', (id) => {
+                scene.remove(otherPlayers[id]);
+                delete otherPlayers[id];
+            });
+            socket.on('blockPlaced', (b) => addBlockMesh(b.x, b.y, b.z));
+
+            function addOtherPlayer(id, pos) {
+                const mesh = new THREE.Mesh(boxGeo, playerMat);
+                mesh.position.set(pos.x, pos.y, pos.z);
+                scene.add(mesh);
+                otherPlayers[id] = mesh;
+            }
+
+            function move(dx, dz) {
+                myPos.x += dx;
+                myPos.z += dz;
+                camera.position.set(myPos.x, myPos.y, myPos.z);
+                socket.emit('move', myPos);
+            }
+
+            document.getElementById('up').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, -0.5); });
+            document.getElementById('down').addEventListener('touchstart', (e) => { e.preventDefault(); move(0, 0.5); });
+            document.getElementById('left').addEventListener('touchstart', (e) => { e.preventDefault(); move(-0.5, 0); });
+            document.getElementById('right').addEventListener('touchstart', (e) => { e.preventDefault(); move(0.5, 0); });
+
+            document.getElementById('placeBtn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                socket.emit('placeBlock', {
+                    x: Math.round(myPos.x),
+                    y: 0.5,
+                    z: Math.round(myPos.z - 2)
+                });
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                renderer.render(scene, camera);
+            }
+            animate();
         }
-        animate();
     </script>
 </body>
 </html>
