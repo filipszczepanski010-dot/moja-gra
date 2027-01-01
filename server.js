@@ -4,7 +4,10 @@ const { Server } = require('socket.io');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
+const io = new Server(server, { 
+    cors: { origin: "*" },
+    maxHttpBufferSize: 1e6 // Pozwala na przesyłanie obrazków skina z telefonu (do 1 MB)
+});
 
 app.use(express.static('public'));
 
@@ -12,14 +15,16 @@ let players = {};
 let blocks = [];
 
 io.on('connection', (socket) => {
-    players[socket.id] = { x: 0, y: 1, z: 0, skin: '#FF5722' };
+    players[socket.id] = { x: 0, y: 1, z: 0, skin: '#FF5722', name: 'Gracz', texture: null };
     socket.emit('initWorld', { players, blocks });
     socket.broadcast.emit('playerJoined', { id: socket.id, data: players[socket.id] });
 
-    socket.on('setSkin', (skin) => {
+    socket.on('setProfile', (profile) => {
         if (players[socket.id]) {
-            players[socket.id].skin = skin;
-            io.emit('playerSkinChanged', { id: socket.id, skin });
+            players[socket.id].skin = profile.skin;
+            players[socket.id].name = profile.name || 'Gracz';
+            players[socket.id].texture = profile.texture || null;
+            io.emit('playerProfileChanged', { id: socket.id, data: players[socket.id] });
         }
     });
 
