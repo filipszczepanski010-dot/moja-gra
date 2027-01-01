@@ -14,30 +14,37 @@
         .hotbar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(0,0,0,0.6); padding: 6px; border-radius: 10px; z-index: 10; }
         .slot { width: 38px; height: 38px; border-radius: 6px; border: 2px solid transparent; }
         .slot.active { border-color: white; transform: scale(1.1); }
-        #skinMenu { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 100; padding: 20px; text-align: center; }
+        #skinMenu { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 100; padding: 20px; text-align: center; }
         #nickInput { padding: 10px; font-size: 16px; border-radius: 8px; border: none; margin-bottom: 15px; width: 220px; text-align: center; }
-        .skin-options { display: flex; gap: 10px; margin: 10px 0; align-items: center; flex-wrap: wrap; justify-content: center; }
-        .skin-btn { width: 42px; height: 42px; border-radius: 8px; border: 2px solid white; }
-        #fileLabel { background: #333; padding: 8px 14px; border-radius: 8px; border: 1px solid #777; font-size: 14px; margin: 10px 0; display: inline-block; }
-        #startBtn { padding: 12px 35px; font-size: 18px; background: #4CAF50; color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 10px; }
+        .skin-options { display: flex; gap: 12px; margin: 15px 0; justify-content: center; flex-wrap: wrap; }
+        .char-card { width: 68px; padding: 8px; border-radius: 10px; border: 2px solid #555; background: #222; color: white; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .char-card.active { border-color: #4CAF50; background: #2e3b2f; }
+        .face-icon { width: 36px; height: 36px; position: relative; border-radius: 4px; }
+        #startBtn { padding: 12px 35px; font-size: 18px; background: #4CAF50; color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 15px; }
     </style>
 </head>
 <body>
     <div id="skinMenu">
-        <h2>Stwórz swoją postać</h2>
+        <h2>Wybierz postać</h2>
         <input type="text" id="nickInput" placeholder="Wpisz swój nick..." maxlength="15">
         <div class="skin-options">
-            <button class="skin-btn" style="background: #FF5722;" data-skin="#FF5722"></button>
-            <button class="skin-btn" style="background: #2196F3;" data-skin="#2196F3"></button>
-            <button class="skin-btn" style="background: #9C27B0;" data-skin="#9C27B0"></button>
-            <button class="skin-btn" style="background: #E91E63;" data-skin="#E91E63"></button>
-            <input type="color" id="customSkin" value="#00BCD4" style="width: 42px; height: 42px; border: none; background: none;">
+            <div class="char-card active" data-skin="steve">
+                <div class="face-icon" style="background: #d29b72; border-top: 8px solid #4a2e16;"></div>
+                <span>Steve</span>
+            </div>
+            <div class="char-card" data-skin="alex">
+                <div class="face-icon" style="background: #e0ac84; border-top: 10px solid #d96b27;"></div>
+                <span>Alex</span>
+            </div>
+            <div class="char-card" data-skin="creeper">
+                <div class="face-icon" style="background: #4CAF50; border-bottom: 8px solid #1b5e20;"></div>
+                <span>Creeper</span>
+            </div>
+            <div class="char-card" data-skin="knight">
+                <div class="face-icon" style="background: #9E9E9E; border-top: 10px solid #616161;"></div>
+                <span>Rycerz</span>
+            </div>
         </div>
-        <label id="fileLabel">
-            📁 Wgraj obrazek z galerii (opcjonalnie)
-            <input type="file" id="skinFile" accept="image/*" style="display: none;">
-        </label>
-        <div id="fileStatus" style="font-size: 12px; color: #aaa;"></div>
         <button id="startBtn">GRAJ</button>
     </div>
 
@@ -70,42 +77,83 @@
 
         function startGame() {
             const socket = io();
-            let chosenSkin = '#FF5722';
-            let uploadedTexture = null;
+            let chosenSkin = 'steve';
 
-            document.querySelectorAll('.skin-btn').forEach(btn => {
-                btn.addEventListener('click', () => { chosenSkin = btn.getAttribute('data-skin'); });
+            document.querySelectorAll('.char-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.char-card').forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    chosenSkin = card.getAttribute('data-skin');
+                });
             });
-            document.getElementById('customSkin').addEventListener('input', (e) => { chosenSkin = e.target.value; });
 
-            // Zmniejszanie i wczytywanie obrazka z galerii
-            document.getElementById('skinFile').addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        canvas.width = 64; canvas.height = 64;
-                        canvas.getContext('2d').drawImage(img, 0, 0, 64, 64);
-                        uploadedTexture = canvas.toDataURL('image/jpeg', 0.7);
-                        document.getElementById('fileStatus').textContent = 'Wybrano: ' + file.name;
-                    };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
+            const SKINS = {
+                steve:   { head: '#d29b72', shirt: '#00acc1', pants: '#3949ab', eyes: '#ffffff' },
+                alex:    { head: '#e0ac84', shirt: '#66bb6a', pants: '#5d4037', eyes: '#2e7d32' },
+                creeper: { head: '#4CAF50', shirt: '#388E3C', pants: '#2E7D32', eyes: '#000000' },
+                knight:  { head: '#bdbdbd', shirt: '#757575', pants: '#424242', eyes: '#ffeb3b' }
+            };
+
+            function createNameTag(text) {
+                const canvas = document.createElement('canvas');
+                canvas.width = 256; canvas.height = 64;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = 'rgba(0,0,0,0.5)';
+                ctx.fillRect(0, 10, 256, 44);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 28px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(text, 128, 42);
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
+                sprite.scale.set(2, 0.5, 1);
+                sprite.position.y = 1.4;
+                return sprite;
+            }
+
+            function buildCharacter(data) {
+                const group = new THREE.Group();
+                const palette = SKINS[data.skin] || SKINS.steve;
+
+                const headMat = new THREE.MeshLambertMaterial({ color: palette.head });
+                const shirtMat = new THREE.MeshLambertMaterial({ color: palette.shirt });
+                const pantsMat = new THREE.MeshLambertMaterial({ color: palette.pants });
+                const eyeMat = new THREE.MeshBasicMaterial({ color: palette.eyes });
+
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), headMat);
+                head.position.y = 0.75;
+
+                // Oczy na przodzie głowy
+                const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.05), eyeMat);
+                leftEye.position.set(-0.12, 0.78, -0.24);
+                const rightEye = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.05), eyeMat);
+                rightEye.position.set(0.12, 0.78, -0.24);
+
+                const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.25), shirtMat);
+                body.position.y = 0.15;
+
+                const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), headMat);
+                lArm.position.set(-0.38, 0.15, 0);
+                const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), headMat);
+                rArm.position.set(0.38, 0.15, 0);
+
+                const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), pantsMat);
+                lLeg.position.set(-0.14, -0.55, 0);
+                const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), pantsMat);
+                rLeg.position.set(0.14, -0.55, 0);
+
+                group.add(head, leftEye, rightEye, body, lArm, rArm, lLeg, rLeg);
+                if (data.name) group.add(createNameTag(data.name));
+                return group;
+            }
 
             document.getElementById('startBtn').addEventListener('click', () => {
                 const nick = document.getElementById('nickInput').value.trim() || 'Gracz';
-                socket.emit('setProfile', { skin: chosenSkin, name: nick, texture: uploadedTexture });
+                socket.emit('setProfile', { skin: chosenSkin, name: nick, texture: null });
                 document.getElementById('skinMenu').style.display = 'none';
             });
 
             const scene = new THREE.Scene();
             scene.background = new THREE.Color(0x87CEEB);
-
             const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
             const renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
@@ -114,8 +162,10 @@
             scene.add(new THREE.AmbientLight(0xffffff, 0.9));
             scene.add(new THREE.GridHelper(50, 50));
 
-            const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+            let myPos = { x: 0, y: 1.5, z: 5 };
+            camera.position.set(myPos.x, myPos.y + 0.6, myPos.z);
 
+            const boxGeo = new THREE.BoxGeometry(1, 1, 1);
             let selectedColor = '#4CAF50';
             document.querySelectorAll('.slot').forEach(slot => {
                 slot.addEventListener('touchstart', (e) => {
@@ -127,55 +177,5 @@
             });
 
             const otherPlayers = {};
-            let myPos = { x: 0, y: 1.5, z: 5 };
-            camera.position.set(myPos.x, myPos.y, myPos.z);
-
             function addBlockMesh(x, y, z, color) {
-                const mat = new THREE.MeshLambertMaterial({ color: color || '#4CAF50' });
-                const mesh = new THREE.Mesh(boxGeo, mat);
-                mesh.position.set(x, y, z);
-                scene.add(mesh);
-            }
-
-            // Tworzenie napisu z nickiem nad głową
-            function createNameTag(text) {
-                const canvas = document.createElement('canvas');
-                canvas.width = 256; canvas.height = 64;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = 'rgba(0,0,0,0.5)';
-                ctx.fillRect(0, 10, 256, 44);
-                ctx.fillStyle = 'white';
-                ctx.font = 'bold 28px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(text, 128, 42);
-                const tex = new THREE.CanvasTexture(canvas);
-                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
-                sprite.scale.set(2, 0.5, 1);
-                sprite.position.y = 1.4;
-                return sprite;
-            }
-
-            // Tworzenie postaci złożonej z części (głowa, tułów, ręce, nogi)
-            function buildCharacter(data) {
-                const group = new THREE.Group();
-                let mat;
-                if (data.texture) {
-                    const tex = new THREE.TextureLoader().load(data.texture);
-                    mat = new THREE.MeshLambertMaterial({ map: tex });
-                } else {
-                    mat = new THREE.MeshLambertMaterial({ color: data.skin || '#FF5722' });
-                }
-
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), mat);
-                head.position.y = 0.75;
-                const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.25), mat);
-                body.position.y = 0.15;
-                const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), mat);
-                leftArm.position.set(-0.38, 0.15, 0);
-                const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), mat);
-                rightArm.position.set(0.38, 0.15, 0);
-                const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), mat);
-                leftLeg.position.set(-0.14, -0.55, 0);
-                const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), mat);
-                rightLeg.position.set(0.14, -0.55, 0);
-
+                const mesh = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({ color: color || '#4CAF50' }));
