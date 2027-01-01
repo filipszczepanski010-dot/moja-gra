@@ -9,44 +9,60 @@
         .controls { position: fixed; bottom: 20px; left: 20px; display: grid; grid-template-columns: repeat(3, 50px); gap: 5px; z-index: 10; }
         .btn { width: 50px; height: 50px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 10px; font-size: 18px; user-select: none; }
         .btn:active { background: rgba(255,255,255,0.4); }
-        #placeBtn { position: fixed; bottom: 25px; right: 20px; width: 75px; height: 75px; background: #4CAF50; color: white; border: none; border-radius: 50%; font-weight: bold; z-index: 10; }
-        .fly-controls { position: fixed; bottom: 115px; right: 32px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
-        .hotbar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(0,0,0,0.6); padding: 6px; border-radius: 10px; z-index: 10; }
-        .slot { width: 38px; height: 38px; border-radius: 6px; border: 2px solid transparent; }
+        #placeBtn { position: fixed; bottom: 25px; right: 20px; width: 70px; height: 70px; background: #4CAF50; color: white; border: none; border-radius: 50%; font-weight: bold; z-index: 10; font-size: 13px; }
+        #delBtn { position: fixed; bottom: 25px; right: 100px; width: 60px; height: 60px; background: #e53935; color: white; border: none; border-radius: 50%; font-weight: bold; z-index: 10; font-size: 12px; }
+        #camBtn { position: fixed; top: 15px; right: 15px; padding: 10px 14px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 8px; font-size: 14px; z-index: 10; }
+        .fly-controls { position: fixed; bottom: 110px; right: 28px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+        .hotbar { position: fixed; bottom: 95px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(0,0,0,0.6); padding: 5px; border-radius: 10px; z-index: 10; }
+        .slot { width: 34px; height: 34px; border-radius: 6px; border: 2px solid transparent; }
         .slot.active { border-color: white; transform: scale(1.1); }
-        #skinMenu { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 100; padding: 20px; text-align: center; }
-        #nickInput { padding: 10px; font-size: 16px; border-radius: 8px; border: none; margin-bottom: 15px; width: 220px; text-align: center; }
-        .skin-options { display: flex; gap: 12px; margin: 15px 0; justify-content: center; flex-wrap: wrap; }
-        .char-card { width: 68px; padding: 8px; border-radius: 10px; border: 2px solid #555; background: #222; color: white; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        #skinMenu { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 100; padding: 10px; text-align: center; }
+        #previewBox { width: 110px; height: 130px; margin: 4px 0 8px 0; border-radius: 12px; background: rgba(255,255,255,0.1); overflow: hidden; }
+        #nickInput { padding: 8px; font-size: 15px; border-radius: 8px; border: none; margin-bottom: 8px; width: 200px; text-align: center; }
+        .skin-options { display: flex; gap: 5px; margin: 6px 0; justify-content: center; width: 100%; max-width: 320px; }
+        .char-card { flex: 1; max-width: 56px; padding: 5px 2px; border-radius: 8px; border: 2px solid #555; background: #222; color: white; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
         .char-card.active { border-color: #4CAF50; background: #2e3b2f; }
-        .face-icon { width: 36px; height: 36px; position: relative; border-radius: 4px; }
-        #startBtn { padding: 12px 35px; font-size: 18px; background: #4CAF50; color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 15px; }
+        .face-icon { width: 26px; height: 26px; border-radius: 4px; }
+        #fileLabel { background: #333; padding: 7px 14px; border-radius: 8px; border: 1px solid #777; font-size: 12px; margin-top: 6px; display: inline-block; }
+        #startBtn { padding: 10px 35px; font-size: 17px; background: #4CAF50; color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 10px; }
     </style>
 </head>
 <body>
     <div id="skinMenu">
-        <h2>Wybierz postać</h2>
+        <h3 style="margin: 0 0 4px 0;">Wybierz postać</h3>
+        <div id="previewBox"></div>
         <input type="text" id="nickInput" placeholder="Wpisz swój nick..." maxlength="15">
         <div class="skin-options">
-            <div class="char-card active" data-skin="steve">
-                <div class="face-icon" style="background: #d29b72; border-top: 8px solid #4a2e16;"></div>
+            <div class="char-card active" data-skin="makena">
+                <div class="face-icon" style="background: #6d4c41; border-top: 7px solid #1a1a1a;"></div>
+                <span>Makena</span>
+            </div>
+            <div class="char-card" data-skin="steve">
+                <div class="face-icon" style="background: #d29b72; border-top: 7px solid #4a2e16;"></div>
                 <span>Steve</span>
             </div>
             <div class="char-card" data-skin="alex">
-                <div class="face-icon" style="background: #e0ac84; border-top: 10px solid #d96b27;"></div>
+                <div class="face-icon" style="background: #e0ac84; border-top: 8px solid #d96b27;"></div>
                 <span>Alex</span>
             </div>
-            <div class="char-card" data-skin="creeper">
-                <div class="face-icon" style="background: #4CAF50; border-bottom: 8px solid #1b5e20;"></div>
-                <span>Creeper</span>
+            <div class="char-card" data-skin="efe">
+                <div class="face-icon" style="background: #8d5524; border-top: 8px solid #6a1b9a;"></div>
+                <span>Efe</span>
             </div>
-            <div class="char-card" data-skin="knight">
-                <div class="face-icon" style="background: #9E9E9E; border-top: 10px solid #616161;"></div>
-                <span>Rycerz</span>
+            <div class="char-card" data-skin="noor">
+                <div class="face-icon" style="background: #c68642; border-top: 8px solid #212121;"></div>
+                <span>Noor</span>
             </div>
         </div>
+        <label id="fileLabel">
+            📁 Wgraj własny skin z galerii
+            <input type="file" id="skinFile" accept="image/*" style="display: none;">
+        </label>
+        <div id="fileStatus" style="font-size: 11px; color: #aaa;"></div>
         <button id="startBtn">GRAJ</button>
     </div>
+
+    <button id="camBtn">👁️ Widok 1/3 os.</button>
 
     <div class="controls">
         <div></div><button class="btn" id="up">▲</button><div></div>
@@ -66,6 +82,7 @@
         <div class="slot" data-color="#FDD835" style="background: #FDD835;"></div>
     </div>
 
+    <button id="delBtn">USUŃ</button>
     <button id="placeBtn">BLOK</button>
 
     <script src="/socket.io/socket.io.js"></script>
@@ -77,21 +94,16 @@
 
         function startGame() {
             const socket = io();
-            let chosenSkin = 'steve';
-
-            document.querySelectorAll('.char-card').forEach(card => {
-                card.addEventListener('click', () => {
-                    document.querySelectorAll('.char-card').forEach(c => c.classList.remove('active'));
-                    card.classList.add('active');
-                    chosenSkin = card.getAttribute('data-skin');
-                });
-            });
+            let chosenSkin = 'makena';
+            let uploadedTexture = null;
+            let thirdPerson = false;
 
             const SKINS = {
-                steve:   { head: '#d29b72', shirt: '#00acc1', pants: '#3949ab', eyes: '#ffffff' },
-                alex:    { head: '#e0ac84', shirt: '#66bb6a', pants: '#5d4037', eyes: '#2e7d32' },
-                creeper: { head: '#4CAF50', shirt: '#388E3C', pants: '#2E7D32', eyes: '#000000' },
-                knight:  { head: '#bdbdbd', shirt: '#757575', pants: '#424242', eyes: '#ffeb3b' }
+                makena: { head: '#6d4c41', hair: '#1a1a1a', shirt: '#fbc02d', pants: '#37474f', eyes: '#ffffff' },
+                steve:  { head: '#d29b72', hair: '#4a2e16', shirt: '#00acc1', pants: '#3949ab', eyes: '#ffffff' },
+                alex:   { head: '#e0ac84', hair: '#d96b27', shirt: '#66bb6a', pants: '#5d4037', eyes: '#2e7d32' },
+                efe:    { head: '#8d5524', hair: '#6a1b9a', shirt: '#eceff1', pants: '#4a148c', eyes: '#ffffff' },
+                noor:   { head: '#c68642', hair: '#212121', shirt: '#d84315', pants: '#3e2723', eyes: '#ffffff' }
             };
 
             function createNameTag(text) {
@@ -106,34 +118,44 @@
                 ctx.fillText(text, 128, 42);
                 const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
                 sprite.scale.set(2, 0.5, 1);
-                sprite.position.y = 1.4;
+                sprite.position.y = 1.45;
                 return sprite;
             }
 
             function buildCharacter(data) {
                 const group = new THREE.Group();
-                const palette = SKINS[data.skin] || SKINS.steve;
+                const p = SKINS[data.skin] || SKINS.makena;
 
-                const headMat = new THREE.MeshLambertMaterial({ color: palette.head });
-                const shirtMat = new THREE.MeshLambertMaterial({ color: palette.shirt });
-                const pantsMat = new THREE.MeshLambertMaterial({ color: palette.pants });
-                const eyeMat = new THREE.MeshBasicMaterial({ color: palette.eyes });
+                let headMat, hairMat, shirtMat, pantsMat, armMat;
+                if (data.texture) {
+                    const tex = new THREE.TextureLoader().load(data.texture);
+                    const customMat = new THREE.MeshLambertMaterial({ map: tex });
+                    headMat = hairMat = shirtMat = pantsMat = armMat = customMat;
+                } else {
+                    headMat = new THREE.MeshLambertMaterial({ color: p.head });
+                    hairMat = new THREE.MeshLambertMaterial({ color: p.hair });
+                    shirtMat = new THREE.MeshLambertMaterial({ color: p.shirt });
+                    pantsMat = new THREE.MeshLambertMaterial({ color: p.pants });
+                    armMat = headMat;
+                }
 
                 const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), headMat);
                 head.position.y = 0.75;
+                const hair = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 0.52), hairMat);
+                hair.position.y = 0.94;
 
-                // Oczy na przodzie głowy
+                const eyeMat = new THREE.MeshBasicMaterial({ color: p.eyes });
                 const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.05), eyeMat);
-                leftEye.position.set(-0.12, 0.78, -0.24);
+                leftEye.position.set(-0.12, 0.76, -0.24);
                 const rightEye = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.05), eyeMat);
-                rightEye.position.set(0.12, 0.78, -0.24);
+                rightEye.position.set(0.12, 0.76, -0.24);
 
                 const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.25), shirtMat);
                 body.position.y = 0.15;
 
-                const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), headMat);
+                const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), armMat);
                 lArm.position.set(-0.38, 0.15, 0);
-                const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), headMat);
+                const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), armMat);
                 rArm.position.set(0.38, 0.15, 0);
 
                 const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), pantsMat);
@@ -141,41 +163,5 @@
                 const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), pantsMat);
                 rLeg.position.set(0.14, -0.55, 0);
 
-                group.add(head, leftEye, rightEye, body, lArm, rArm, lLeg, rLeg);
+                group.add(head, hair, leftEye, rightEye, body, lArm, rArm, lLeg, rLeg);
                 if (data.name) group.add(createNameTag(data.name));
-                return group;
-            }
-
-            document.getElementById('startBtn').addEventListener('click', () => {
-                const nick = document.getElementById('nickInput').value.trim() || 'Gracz';
-                socket.emit('setProfile', { skin: chosenSkin, name: nick, texture: null });
-                document.getElementById('skinMenu').style.display = 'none';
-            });
-
-            const scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x87CEEB);
-            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-            const renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            document.body.appendChild(renderer.domElement);
-
-            scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-            scene.add(new THREE.GridHelper(50, 50));
-
-            let myPos = { x: 0, y: 1.5, z: 5 };
-            camera.position.set(myPos.x, myPos.y + 0.6, myPos.z);
-
-            const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-            let selectedColor = '#4CAF50';
-            document.querySelectorAll('.slot').forEach(slot => {
-                slot.addEventListener('touchstart', (e) => {
-                    e.preventDefault();
-                    document.querySelectorAll('.slot').forEach(s => s.classList.remove('active'));
-                    slot.classList.add('active');
-                    selectedColor = slot.getAttribute('data-color');
-                });
-            });
-
-            const otherPlayers = {};
-            function addBlockMesh(x, y, z, color) {
-                const mesh = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({ color: color || '#4CAF50' }));
