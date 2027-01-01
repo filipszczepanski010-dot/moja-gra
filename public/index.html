@@ -1,167 +1,155 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Voxel Mobile</title>
-    <style>
-        body { margin: 0; overflow: hidden; touch-action: none; font-family: sans-serif; }
-        .controls { position: fixed; bottom: 20px; left: 20px; display: grid; grid-template-columns: repeat(3, 50px); gap: 5px; z-index: 10; }
-        .btn { width: 50px; height: 50px; background: rgba(0,0,0,0.5); color: white; border: none; border-radius: 10px; font-size: 18px; user-select: none; }
-        .btn:active { background: rgba(255,255,255,0.4); }
-        #placeBtn { position: fixed; bottom: 25px; right: 20px; width: 70px; height: 70px; background: #4CAF50; color: white; border: none; border-radius: 50%; font-weight: bold; z-index: 10; font-size: 13px; }
-        #delBtn { position: fixed; bottom: 25px; right: 100px; width: 60px; height: 60px; background: #e53935; color: white; border: none; border-radius: 50%; font-weight: bold; z-index: 10; font-size: 12px; }
-        #camBtn { position: fixed; top: 15px; right: 15px; padding: 10px 14px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 8px; font-size: 14px; z-index: 10; }
-        .fly-controls { position: fixed; bottom: 110px; right: 28px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
-        .hotbar { position: fixed; bottom: 95px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(0,0,0,0.6); padding: 5px; border-radius: 10px; z-index: 10; }
-        .slot { width: 34px; height: 34px; border-radius: 6px; border: 2px solid transparent; }
-        .slot.active { border-color: white; transform: scale(1.1); }
-        #skinMenu { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; z-index: 100; padding: 10px; text-align: center; }
-        #previewBox { width: 110px; height: 130px; margin: 4px 0 8px 0; border-radius: 12px; background: rgba(255,255,255,0.1); overflow: hidden; }
-        #nickInput { padding: 8px; font-size: 15px; border-radius: 8px; border: none; margin-bottom: 8px; width: 200px; text-align: center; }
-        .skin-options { display: flex; gap: 5px; margin: 6px 0; justify-content: center; width: 100%; max-width: 320px; }
-        .char-card { flex: 1; max-width: 56px; padding: 5px 2px; border-radius: 8px; border: 2px solid #555; background: #222; color: white; font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .char-card.active { border-color: #4CAF50; background: #2e3b2f; }
-        .face-icon { width: 26px; height: 26px; border-radius: 4px; }
-        #fileLabel { background: #333; padding: 7px 14px; border-radius: 8px; border: 1px solid #777; font-size: 12px; margin-top: 6px; display: inline-block; }
-        #startBtn { padding: 12px 40px; font-size: 18px; background: #4CAF50; color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 10px; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Voxel Mobile</title>
+<style>
+body{margin:0;overflow:hidden;touch-action:none;font-family:sans-serif}
+.controls{position:fixed;bottom:20px;left:20px;display:grid;grid-template-columns:repeat(3,50px);gap:5px;z-index:10}
+.btn{width:50px;height:50px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:10px;font-size:18px;user-select:none}
+#placeBtn{position:fixed;bottom:25px;right:20px;width:70px;height:70px;background:#4CAF50;color:#fff;border:none;border-radius:50%;font-weight:bold;z-index:10;font-size:13px}
+#delBtn{position:fixed;bottom:25px;right:100px;width:60px;height:60px;background:#e53935;color:#fff;border:none;border-radius:50%;font-weight:bold;z-index:10;font-size:12px}
+#camBtn{position:fixed;top:15px;right:15px;padding:10px 14px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:8px;font-size:14px;z-index:10}
+.fly-controls{position:fixed;bottom:110px;right:28px;display:flex;flex-direction:column;gap:8px;z-index:10}
+.hotbar{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(0,0,0,.6);padding:5px;border-radius:10px;z-index:10}
+.slot{width:34px;height:34px;border-radius:6px;border:2px solid transparent}
+.slot.active{border-color:#fff;transform:scale(1.1)}
+#skinMenu{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:100;padding:10px;text-align:center}
+#previewBox{width:110px;height:130px;margin:4px 0 8px;border-radius:12px;background:rgba(255,255,255,.1);overflow:hidden}
+#nickInput{padding:8px;font-size:15px;border-radius:8px;border:none;margin-bottom:8px;width:200px;text-align:center}
+.skin-options{display:flex;gap:5px;margin:6px 0;justify-content:center;width:100%;max-width:320px}
+.char-card{flex:1;max-width:56px;padding:5px 2px;border-radius:8px;border:2px solid #555;background:#222;color:#fff;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.char-card.active{border-color:#4CAF50;background:#2e3b2f}
+.face-icon{width:26px;height:26px;border-radius:4px}
+#fileLabel{background:#333;padding:7px 14px;border-radius:8px;border:1px solid #777;font-size:12px;margin-top:6px;display:inline-block}
+#startBtn{padding:12px 40px;font-size:18px;background:#4CAF50;color:#fff;border:none;border-radius:8px;font-weight:bold;margin-top:10px}
+</style>
 </head>
 <body>
-    <div id="skinMenu">
-        <h3 style="margin: 0 0 4px 0;">Wybierz postać</h3>
-        <div id="previewBox"></div>
-        <input type="text" id="nickInput" placeholder="Wpisz swój nick..." maxlength="15">
-        <div class="skin-options">
-            <div class="char-card active" data-skin="makena">
-                <div class="face-icon" style="background: #6d4c41; border-top: 7px solid #1a1a1a;"></div>
-                <span>Makena</span>
-            </div>
-            <div class="char-card" data-skin="steve">
-                <div class="face-icon" style="background: #d29b72; border-top: 7px solid #4a2e16;"></div>
-                <span>Steve</span>
-            </div>
-            <div class="char-card" data-skin="alex">
-                <div class="face-icon" style="background: #e0ac84; border-top: 8px solid #d96b27;"></div>
-                <span>Alex</span>
-            </div>
-            <div class="char-card" data-skin="efe">
-                <div class="face-icon" style="background: #8d5524; border-top: 8px solid #6a1b9a;"></div>
-                <span>Efe</span>
-            </div>
-            <div class="char-card" data-skin="noor">
-                <div class="face-icon" style="background: #c68642; border-top: 8px solid #212121;"></div>
-                <span>Noor</span>
-            </div>
-        </div>
-        <label id="fileLabel">
-            📁 Wgraj własny skin z galerii
-            <input type="file" id="skinFile" accept="image/*" style="display: none;">
-        </label>
-        <div id="fileStatus" style="font-size: 11px; color: #aaa;"></div>
-        <button id="startBtn">GRAJ</button>
-    </div>
+<div id="skinMenu">
+<h3 style="margin:0 0 4px">Wybierz postać</h3>
+<div id="previewBox"></div>
+<input type="text" id="nickInput" placeholder="Wpisz swój nick..." maxlength="15">
+<div class="skin-options">
+<div class="char-card active" data-skin="makena"><div class="face-icon" style="background:#6d4c41;border-top:7px solid #1a1a1a"></div><span>Makena</span></div>
+<div class="char-card" data-skin="steve"><div class="face-icon" style="background:#d29b72;border-top:7px solid #4a2e16"></div><span>Steve</span></div>
+<div class="char-card" data-skin="alex"><div class="face-icon" style="background:#e0ac84;border-top:8px solid #d96b27"></div><span>Alex</span></div>
+<div class="char-card" data-skin="efe"><div class="face-icon" style="background:#8d5524;border-top:8px solid #6a1b9a"></div><span>Efe</span></div>
+<div class="char-card" data-skin="noor"><div class="face-icon" style="background:#c68642;border-top:8px solid #212121"></div><span>Noor</span></div>
+</div>
+<label id="fileLabel">📁 Wgraj własny skin z galerii<input type="file" id="skinFile" accept="image/*" style="display:none"></label>
+<div id="fileStatus" style="font-size:11px;color:#aaa"></div>
+<button id="startBtn" onclick="document.getElementById('skinMenu').style.display='none'">GRAJ</button>
+</div>
+<button id="camBtn">👁️ Widok 1/3 os.</button>
+<div class="controls"><div></div><button class="btn" id="up">▲</button><div></div><button class="btn" id="left">◀</button><button class="btn" id="down">▼</button><button class="btn" id="right">▶</button></div>
+<div class="fly-controls"><button class="btn" id="flyUp">⬆</button><button class="btn" id="flyDown">⬇</button></div>
+<div class="hotbar" id="hotbar">
+<div class="slot active" data-color="#4CAF50" style="background:#4CAF50"></div>
+<div class="slot" data-color="#795548" style="background:#795548"></div>
+<div class="slot" data-color="#9E9E9E" style="background:#9E9E9E"></div>
+<div class="slot" data-color="#A1887F" style="background:#A1887F"></div>
+<div class="slot" data-color="#FDD835" style="background:#FDD835"></div>
+</div>
+<button id="delBtn">USUŃ</button>
+<button id="placeBtn">BLOK</button>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const s=document.createElement('script');
+s.src='https://'+'cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+s.onload=()=>startGame();
+document.head.appendChild(s);
 
-    <button id="camBtn">👁️ Widok 1/3 os.</button>
+function startGame(){
+const socket=io();
+let chosenSkin='makena',uploadedTexture=null,thirdPerson=false;
+const SKINS={
+makena:{head:'#6d4c41',hair:'#1a1a1a',shirt:'#fbc02d',pants:'#37474f',eyes:'#ffffff'},
+steve:{head:'#d29b72',hair:'#4a2e16',shirt:'#00acc1',pants:'#3949ab',eyes:'#ffffff'},
+alex:{head:'#e0ac84',hair:'#d96b27',shirt:'#66bb6a',pants:'#5d4037',eyes:'#2e7d32'},
+efe:{head:'#8d5524',hair:'#6a1b9a',shirt:'#eceff1',pants:'#4a148c',eyes:'#ffffff'},
+noor:{head:'#c68642',hair:'#212121',shirt:'#d84315',pants:'#3e2723',eyes:'#ffffff'}
+};
+function createNameTag(text){
+const c=document.createElement('canvas');c.width=256;c.height=64;
+const ctx=c.getContext('2d');ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,10,256,44);
+ctx.fillStyle='#fff';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillText(text,128,42);
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));
+sp.scale.set(2,.5,1);sp.position.y=1.45;return sp;
+}
+function buildCharacter(data){
+const g=new THREE.Group(),p=SKINS[data.skin]||SKINS.makena;
+let hM,hrM,sM,pM,aM;
+if(data.texture){
+const m=new THREE.MeshLambertMaterial({map:new THREE.TextureLoader().load(data.texture)});
+hM=hrM=sM=pM=aM=m;
+}else{
+hM=new THREE.MeshLambertMaterial({color:p.head});hrM=new THREE.MeshLambertMaterial({color:p.hair});
+sM=new THREE.MeshLambertMaterial({color:p.shirt});pM=new THREE.MeshLambertMaterial({color:p.pants});aM=hM;
+}
+const head=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.5),hM);head.position.y=.75;
+const hair=new THREE.Mesh(new THREE.BoxGeometry(.52,.16,.52),hrM);hair.position.y=.94;
+const eM=new THREE.MeshBasicMaterial({color:p.eyes});
+const lE=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.05),eM);lE.position.set(-.12,.76,-.24);
+const rE=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.05),eM);rE.position.set(.12,.76,-.24);
+const body=new THREE.Mesh(new THREE.BoxGeometry(.5,.7,.25),sM);body.position.y=.15;
+const lA=new THREE.Mesh(new THREE.BoxGeometry(.2,.7,.2),aM);lA.position.set(-.38,.15,0);
+const rA=new THREE.Mesh(new THREE.BoxGeometry(.2,.7,.2),aM);rA.position.set(.38,.15,0);
+const lL=new THREE.Mesh(new THREE.BoxGeometry(.22,.7,.22),pM);lL.position.set(-.14,-.55,0);
+const rL=new THREE.Mesh(new THREE.BoxGeometry(.22,.7,.22),pM);rL.position.set(.14,-.55,0);
+g.add(head,hair,lE,rE,body,lA,rA,lL,rL);
+if(data.name)g.add(createNameTag(data.name));
+return g;
+}
+const prevBox=document.getElementById('previewBox'),prevScene=new THREE.Scene();
+prevScene.add(new THREE.AmbientLight(0xffffff,1));
+const prevCam=new THREE.PerspectiveCamera(50,110/130,.1,100);prevCam.position.set(0,.2,3.2);
+const prevRenderer=new THREE.WebGLRenderer({alpha:true,antialias:true});prevRenderer.setSize(110,130);
+prevBox.appendChild(prevRenderer.domElement);
+let prevChar=buildCharacter({skin:chosenSkin});prevScene.add(prevChar);
+function updatePreview(){prevScene.remove(prevChar);prevChar=buildCharacter({skin:chosenSkin,texture:uploadedTexture});prevScene.add(prevChar);}
 
-    <div class="controls">
-        <div></div><button class="btn" id="up">▲</button><div></div>
-        <button class="btn" id="left">◀</button><button class="btn" id="down">▼</button><button class="btn" id="right">▶</button>
-    </div>
+document.querySelectorAll('.char-card').forEach(card=>{
+card.addEventListener('click',()=>{
+document.querySelectorAll('.char-card').forEach(c=>c.classList.remove('active'));
+card.classList.add('active');chosenSkin=card.getAttribute('data-skin');uploadedTexture=null;
+document.getElementById('fileStatus').textContent='';updatePreview();
+});
+});
+document.getElementById('skinFile').addEventListener('change',(e)=>{
+const file=e.target.files.item(0);if(!file)return;
+const r=new FileReader();
+r.onload=(ev)=>{
+const img=new Image();
+img.onload=()=>{
+const c=document.createElement('canvas');c.width=64;c.height=64;c.getContext('2d').drawImage(img,0,0,64,64);
+uploadedTexture=c.toDataURL('image/jpeg',.7);document.getElementById('fileStatus').textContent='Wgrano: '+file.name;
+document.querySelectorAll('.char-card').forEach(x=>x.classList.remove('active'));updatePreview();
+};img.src=ev.target.result;
+};r.readAsDataURL(file);
+});
 
-    <div class="fly-controls">
-        <button class="btn" id="flyUp">⬆</button>
-        <button class="btn" id="flyDown">⬇</button>
-    </div>
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87CEEB);
+const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,.1,1000);camera.rotation.order='YXZ';
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.9));scene.add(new THREE.GridHelper(50,50));
 
-    <div class="hotbar" id="hotbar">
-        <div class="slot active" data-color="#4CAF50" style="background: #4CAF50;"></div>
-        <div class="slot" data-color="#795548" style="background: #795548;"></div>
-        <div class="slot" data-color="#9E9E9E" style="background: #9E9E9E;"></div>
-        <div class="slot" data-color="#A1887F" style="background: #A1887F;"></div>
-        <div class="slot" data-color="#FDD835" style="background: #FDD835;"></div>
-    </div>
-
-    <button id="delBtn">USUŃ</button>
-    <button id="placeBtn">BLOK</button>
-
-    <script src="/socket.io/socket.io.js"></script>
-    <script>
-        const s = document.createElement('script');
-        s.src = 'https://' + 'cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
-        s.onload = () => startGame();
-        document.head.appendChild(s);
-
-        function startGame() {
-            const socket = io();
-            let chosenSkin = 'makena';
-            let uploadedTexture = null;
-            let thirdPerson = false;
-
-            const SKINS = {
-                makena: { head: '#6d4c41', hair: '#1a1a1a', shirt: '#fbc02d', pants: '#37474f', eyes: '#ffffff' },
-                steve:  { head: '#d29b72', hair: '#4a2e16', shirt: '#00acc1', pants: '#3949ab', eyes: '#ffffff' },
-                alex:   { head: '#e0ac84', hair: '#d96b27', shirt: '#66bb6a', pants: '#5d4037', eyes: '#2e7d32' },
-                efe:    { head: '#8d5524', hair: '#6a1b9a', shirt: '#eceff1', pants: '#4a148c', eyes: '#ffffff' },
-                noor:   { head: '#c68642', hair: '#212121', shirt: '#d84315', pants: '#3e2723', eyes: '#ffffff' }
-            };
-
-            function createNameTag(text) {
-                const canvas = document.createElement('canvas');
-                canvas.width = 256; canvas.height = 64;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = 'rgba(0,0,0,0.5)';
-                ctx.fillRect(0, 10, 256, 44);
-                ctx.fillStyle = 'white';
-                ctx.font = 'bold 28px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(text, 128, 42);
-                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
-                sprite.scale.set(2, 0.5, 1);
-                sprite.position.y = 1.45;
-                return sprite;
-            }
-
-            function buildCharacter(data) {
-                const group = new THREE.Group();
-                const p = SKINS[data.skin] || SKINS.makena;
-
-                let headMat, hairMat, shirtMat, pantsMat, armMat;
-                if (data.texture) {
-                    const tex = new THREE.TextureLoader().load(data.texture);
-                    const customMat = new THREE.MeshLambertMaterial({ map: tex });
-                    headMat = hairMat = shirtMat = pantsMat = armMat = customMat;
-                } else {
-                    headMat = new THREE.MeshLambertMaterial({ color: p.head });
-                    hairMat = new THREE.MeshLambertMaterial({ color: p.hair });
-                    shirtMat = new THREE.MeshLambertMaterial({ color: p.shirt });
-                    pantsMat = new THREE.MeshLambertMaterial({ color: p.pants });
-                    armMat = headMat;
-                }
-
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), headMat);
-                head.position.y = 0.75;
-                const hair = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 0.52), hairMat);
-                hair.position.y = 0.94;
-
-                const eyeMat = new THREE.MeshBasicMaterial({ color: p.eyes });
-                const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.05), eyeMat);
-                leftEye.position.set(-0.12, 0.76, -0.24);
-                const rightEye = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.05), eyeMat);
-                rightEye.position.set(0.12, 0.76, -0.24);
-
-                const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.25), shirtMat);
-                body.position.y = 0.15;
-
-                const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), armMat);
-                lArm.position.set(-0.38, 0.15, 0);
-                const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), armMat);
-                rArm.position.set(0.38, 0.15, 0);
-
-                const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), pantsMat);
-                lLeg.position.set(-0.14, -0.55, 0);
-                const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), pantsMat);
-                rLeg.position.set(0.14, -0.55, 0);
-
-                group.add(head, hair, leftEye, rightEye, body, lArm, rArm, lLeg, rLeg);
-                if (data.name) group.add(createNameTag(data.name));
+let myChar=null,myPos={x:0,y:1.5,z:5,rotY:0},pitch=0;
+function updateCam(){
+if(myChar){myChar.position.set(myPos.x,myPos.y,myPos.z);myChar.rotation.y=myPos.rotY;myChar.visible=thirdPerson;}
+if(thirdPerson){
+camera.position.set(myPos.x+Math.sin(myPos.rotY)*4,myPos.y+1.5,myPos.z+Math.cos(myPos.rotY)*4);
+camera.lookAt(myPos.x,myPos.y+.3,myPos.z);
+}else{
+camera.position.set(myPos.x,myPos.y+.6,myPos.z);camera.rotation.y=myPos.rotY;camera.rotation.x=pitch;
+}
+}
+let lx=null,ly=null;
+renderer.domElement.addEventListener('touchstart',(e)=>{if(e.touches.length===1){const t=e.touches.item(0);lx=t.clientX;ly=t.clientY;}});
+renderer.domElement.addEventListener('touchmove',(e)=>{
+if(e.touches.length===1&&lx!==null){
+    </script>
+</body>
+</html>
