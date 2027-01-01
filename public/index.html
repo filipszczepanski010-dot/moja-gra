@@ -150,6 +150,67 @@ let lx=null,ly=null;
 renderer.domElement.addEventListener('touchstart',(e)=>{if(e.touches.length===1){const t=e.touches.item(0);lx=t.clientX;ly=t.clientY;}});
 renderer.domElement.addEventListener('touchmove',(e)=>{
 if(e.touches.length===1&&lx!==null){
-    </script>
+const t=e.touches.item(0);myPos.rotY-=(t.clientX-lx)*.007;pitch=Math.max(-1.2,Math.min(1.2,pitch-(t.clientY-ly)*.007));
+lx=t.clientX;ly=t.clientY;updateCam();socket.emit('move',myPos);
+}
+});
+document.getElementById('startBtn').addEventListener('click',()=>{
+const nick=document.getElementById('nickInput').value.trim()||'Gracz';
+const prof={skin:chosenSkin,name:nick,texture:uploadedTexture};
+socket.emit('setProfile',prof);if(myChar)scene.remove(myChar);
+myChar=buildCharacter(prof);scene.add(myChar);updateCam();
+document.getElementById('skinMenu').style.display='none';
+});
+document.getElementById('camBtn').addEventListener('touchstart',(e)=>{e.preventDefault();thirdPerson=!thirdPerson;updateCam();});
+
+const boxGeo=new THREE.BoxGeometry(1,1,1);let selColor='#4CAF50';
+document.querySelectorAll('.slot').forEach(sl=>{
+sl.addEventListener('touchstart',(e)=>{
+e.preventDefault();document.querySelectorAll('.slot').forEach(x=>x.classList.remove('active'));
+sl.classList.add('active');selColor=sl.getAttribute('data-color');
+});
+});
+const bMeshes={},otherPlayers={};
+function addB(x,y,z,col){
+const k=x+','+y+','+z;if(bMeshes[k])return;
+const m=new THREE.Mesh(boxGeo,new THREE.MeshLambertMaterial({color:col||'#4CAF50'}));
+m.position.set(x,y,z);scene.add(m);bMeshes[k]=m;
+}
+function remB(x,y,z){const k=x+','+y+','+z;if(bMeshes[k]){scene.remove(bMeshes[k]);delete bMeshes[k];}}
+function addP(id,d){
+if(otherPlayers[id])scene.remove(otherPlayers[id]);
+const c=buildCharacter(d);c.position.set(d.x,d.y,d.z);c.rotation.y=d.rotY||0;scene.add(c);otherPlayers[id]=c;
+}
+socket.on('initWorld',(d)=>{d.blocks.forEach(b=>addB(b.x,b.y,b.z,b.color));for(let id in d.players)if(id!==socket.id)addP(id,d.players[id]);});
+socket.on('playerJoined',(p)=>addP(p.id,p.data));
+socket.on('playerProfileChanged',(p)=>{if(p.id!==socket.id)addP(p.id,p.data);});
+socket.on('playerMoved',(d)=>{if(otherPlayers[d.id]){otherPlayers[d.id].position.set(d.pos.x,d.pos.y,d.pos.z);otherPlayers[d.id].rotation.y=d.pos.rotY||0;}});
+socket.on('playerLeft',(id)=>{scene.remove(otherPlayers[id]);delete otherPlayers[id];});
+socket.on('blockPlaced',(b)=>addB(b.x,b.y,b.z,b.color));
+socket.on('blockRemoved',(p)=>remB(p.x,p.y,p.z));
+
+function moveRel(fw,st,dy){
+myPos.x-=Math.sin(myPos.rotY)*fw-Math.cos(myPos.rotY)*st;
+myPos.z-=Math.cos(myPos.rotY)*fw+Math.sin(myPos.rotY)*st;
+myPos.y=Math.max(1.5,myPos.y+dy);updateCam();socket.emit('move',myPos);
+}
+document.getElementById('up').addEventListener('touchstart',(e)=>{e.preventDefault();moveRel(.5,0,0);});
+document.getElementById('down').addEventListener('touchstart',(e)=>{e.preventDefault();moveRel(-.5,0,0);});
+document.getElementById('left').addEventListener('touchstart',(e)=>{e.preventDefault();moveRel(0,-.5,0);});
+document.getElementById('right').addEventListener('touchstart',(e)=>{e.preventDefault();moveRel(0,.5,0);});
+document.getElementById('flyUp').addEventListener('touchstart',(e)=>{e.preventDefault();moveRel(0,0,1);});
+document.getElementById('flyDown').addEventListener('touchstart',(e)=>{e.preventDefault();moveRel(0,0,-1);});
+
+function targetPos(){return{x:Math.round(myPos.x-Math.sin(myPos.rotY)*2),y:Math.round(myPos.y)-1,z:Math.round(myPos.z-Math.cos(myPos.rotY)*2)};}
+document.getElementById('placeBtn').addEventListener('touchstart',(e)=>{e.preventDefault();const p=targetPos();socket.emit('placeBlock',{x:p.x,y:p.y,z:p.z,color:selColor});});
+document.getElementById('delBtn').addEventListener('touchstart',(e)=>{e.preventDefault();socket.emit('removeBlock',targetPos());});
+
+function animate(){requestAnimationFrame(animate);if(prevChar)prevChar.rotation.y+=.02;prevRenderer.render(prevScene,prevCam);renderer.render(scene,camera);}
+animate();
+}
+</script>
 </body>
 </html>
+
+
+
